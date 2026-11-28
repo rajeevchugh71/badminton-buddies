@@ -38,14 +38,5 @@ def check_and_wake_app():
         log(f"Error while checking app: {e}")
 
 
-def main():
-    log("Started Badminton App wake-up monitor.")
-    while True:
-        check_and_wake_app()
-        sleep_seconds = CHECK_EVERY_MINUTES * 60
-        log(f"Sleeping for {CHECK_EVERY_MINUTES} minutes...")
-        time.sleep(sleep_seconds)
-
-
 if __name__ == "__main__":
-    main()
+    check_and_wake_app()
