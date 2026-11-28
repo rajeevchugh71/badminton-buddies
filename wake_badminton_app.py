@@ -2,7 +2,7 @@ import time
 from datetime import datetime
 from playwright.sync_api import sync_playwright
 
-APP_URL = "https://https://rajeevchugh71-badminton-buddies-badminton-app-kdxxkc.streamlit.app"
+APP_URL = "https://rajeevchugh71-badminton-buddies-badminton-app-kdxxkc.streamlit.app"
 CHECK_EVERY_MINUTES = 30  # How often to check (in minutes)
 
 
