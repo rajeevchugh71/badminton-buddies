@@ -71,19 +71,18 @@ elif user_role != "Guest":
 # Font Size Adjustment Setting
 st.sidebar.markdown("---")
 st.sidebar.subheader("Display Settings")
-font_size_option = st.sidebar.selectbox("Font Size", ["Extra Large", "Large", "Normal"], index=0)
+font_size_option = st.sidebar.selectbox("Font Size", ["Normal", "Large", "Extra Large"], index=0)
 
-# Apply font size styling via CSS
 if font_size_option == "Large":
     font_size_css = "html { font-size: 18px !important; }"
 elif font_size_option == "Extra Large":
-    font_size_css = "html { font-size: 22px !important; }"
+    font_size_css = "html { font-size: 20px !important; }"
 else:
     font_size_css = "html { font-size: 16px !important; }"
 
 st.markdown(f"<style>{font_size_css}</style>", unsafe_allow_html=True)
 
-# --- PART 3: ADMIN AREA (Record/Edit) ---
+# --- PART 3: ADMIN AREA (Record/Edit/Delete) ---
 if user_role == "Admin" and authorized:
     st.header("Admin Dashboard")
     
@@ -123,7 +122,7 @@ if user_role == "Admin" and authorized:
 
     st.write("---")
 
-    # B. Record or Edit a Session
+    # B. Record, Edit, or Delete a Session
     st.subheader("Record / Edit Session")
     
     session_date = st.date_input("Select Date", datetime.today())
@@ -134,14 +133,14 @@ if user_role == "Admin" and authorized:
     if existing_session:
         st.info(f"📅 Editing record for {date_str}.")
         default_court_count = existing_session.get("num_courts", 1)
-        default_court_rate = float(existing_session.get("court_rate", 13.50))
+        default_court_rate = float(existing_session.get("court_rate", 13.10))
         default_shuttle_cost = float(existing_session.get("shuttle_cost", 0.0))
         default_attendees = existing_session["attendees"]
         button_label = "Update Session"
     else:
         st.write(f"🆕 Creating NEW session for {date_str}.")
         default_court_count = 1
-        default_court_rate = 13.50
+        default_court_rate = 13.10
         default_shuttle_cost = 0.0
         default_attendees = []
         button_label = "Save Session"
@@ -199,6 +198,22 @@ if user_role == "Admin" and authorized:
         else:
             st.error("Select at least one buddy.")
 
+    # Delete existing session
+    if existing_session:
+        st.write("")
+        with st.expander("🗑️ Delete Session"):
+            st.warning(f"This will permanently delete the session on **{date_str}** (€{existing_session['total_cost']:.2f}).")
+            if st.button("Confirm Delete Session", key=f"delete_{date_str}"):
+                data["sessions"].remove(existing_session)
+                save_data(data)
+
+                # Clear checkbox widget states for this date
+                for buddy in data["buddies"]:
+                    st.session_state.pop(f"{date_str}_{buddy}", None)
+
+                st.success(f"Deleted session for {date_str}.")
+                st.rerun()
+
 # --- PART 4: REPORTING AREA ---
 if (user_role == "Reporting User" or user_role == "Admin") and authorized:
     st.write("---")
@@ -251,4 +266,3 @@ if (user_role == "Reporting User" or user_role == "Admin") and authorized:
 
 if user_role == "Guest":
     st.write("Please log in to view data.")
-    
